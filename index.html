@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <meta name="theme-color" content="#9b1c1c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ใบเรียงเบอร์" />
+  <title>ใบเรียงเบอร์ — ผลสลากกินแบ่งรัฐบาลงวดล่าสุด</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ece5d8;
+      --paper: #fffdf8;
+      --ink: #1f1b18;
+      --muted: #5c5349;
+      --red: #9b1c1c;
+      --red-dark: #7a1414;
+      --red-soft: #fdf2f2;
+      --gold: #b78a28;
+      --gold-soft: #fbf5e6;
+      --line: #d6cbb8;
+      --line-strong: #9b1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 10px 32px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans Thai", "Tahoma", system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-save {
+      background: var(--red);
+      color: #fff;
+      flex: 1 1 240px;
+    }
+
+    .btn-refresh {
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      flex: 1 1 180px;
+    }
+
+    .status {
+      max-width: 900px;
+      margin: 0 auto 10px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 22px;
+    }
+
+    .status.ok {
+      color: #166534;
+    }
+
+    .status.err {
+      color: var(--red);
+    }
+
+    /* Authentic printed เรียงเบอร์ sheet */
+    .sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 3px double var(--red);
+      border-radius: 8px;
+      padding: 16px 14px 18px;
+      box-shadow: 0 8px 28px rgba(45, 31, 18, 0.14);
+    }
+
+    .sheet-header {
+      text-align: center;
+      border-bottom: 3px double var(--red);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-kicker {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-title {
+      margin: 2px 0 4px;
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 800;
+      color: var(--red);
+      line-height: 1.15;
+    }
+
+    .sheet-date {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: clamp(18px, 3.2vw, 24px);
+      font-weight: 700;
+    }
+
+    /* Prize 1 hero */
+    .hero-box {
+      border: 2.5px solid var(--red);
+      background: var(--red-soft);
+      border-radius: 10px;
+      text-align: center;
+      padding: 12px 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .prize-label {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--red-dark);
+    }
+
+    .prize-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .first-num {
+      font-size: clamp(46px, 11vw, 76px);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--red);
+      line-height: 1.12;
+      margin: 4px 0 6px;
+    }
+
+    .near-wrap {
+      border-top: 1px dashed #e2b4b4;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    .near-nums {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Small top prizes grid */
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .small-box {
+      border: 2px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 10px;
+      text-align: center;
+      padding: 10px 6px;
+    }
+
+    .small-box .prize-label {
+      font-size: 16px;
+      color: #6b4e0b;
+    }
+
+    .small-nums {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 6px;
+      font-size: clamp(24px, 5vw, 36px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+    }
+
+    .small-box.last2 {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .small-box.last2 .small-nums {
+      font-size: clamp(32px, 6.5vw, 46px);
+      color: var(--red);
+    }
+
+    /* Classic multi-column เรียงเบอร์ sections */
+    .section {
+      border: 1.5px solid var(--line-strong);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      background: var(--red);
+      color: #fff;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .section-head span {
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--paper);
+    }
+
+    .num-cell {
+      padding: 7px 4px;
+      text-align: center;
+      font-size: clamp(16px, 2.7vw, 22px);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .num-grid.cols-5 .num-cell:nth-child(5n) {
+      border-right: none;
+    }
+
+    .num-cell.alt {
+      background: #f8f3e9;
+    }
+
+    .sheet-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 8px 6px 24px;
+      }
+      .top3-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .small-box.last2 {
+        grid-column: 1 / -1;
+      }
+      .num-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .num-grid.cols-5 .num-cell:nth-child(5n) {
+        border-right: 1px solid var(--line);
+      }
+      .num-grid .num-cell:nth-child(3n) {
+        border-right: none;
+      }
+      .num-cell {
+        font-size: 18px;
+        padding: 8px 2px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .toolbar, .status {
+        display: none;
+      }
+      .sheet {
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button id="btnSave" class="btn btn-save" type="button">📥 บันทึกรูปลงแกลเลอรี</button>
+    <button id="btnRefresh" class="btn btn-refresh" type="button">🔄 รีเฟรชผลล่าสุด</button>
+  </div>
+  <div id="status" class="status">กำลังโหลดผลสลากงวดล่าสุด...</div>
+
+  <main id="sheet" class="sheet" aria-live="polite">
+    <header class="sheet-header">
+      <div class="sheet-kicker">สำนักงานสลากกินแบ่งรัฐบาล • ตรวจง่าย ไม่มีโฆษณา</div>
+      <h1 class="sheet-title">ใบเรียงเบอร์สลากกินแบ่งรัฐบาล</h1>
+      <div id="drawDate" class="sheet-date">งวดล่าสุด</div>
+    </header>
+
+    <section class="hero-box">
+      <div class="prize-label">รางวัลที่ 1 <span class="prize-sub">(รางวัลละ 6,000,000 บาท)</span></div>
+      <div id="firstNum" class="first-num">------</div>
+      <div class="near-wrap">
+        <div class="prize-sub">รางวัลข้างเคียงรางวัลที่ 1 (2 รางวัล • รางวัลละ 100,000 บาท)</div>
+        <div id="nearNums" class="near-nums"><span>------</span><span>------</span></div>
+      </div>
+    </section>
+
+    <section class="top3-grid">
+      <div class="small-box">
+        <div class="prize-label">เลขหน้า 3 ตัว</div>
+        <div class="prize-sub">รางวัลละ 4,000 บาท</div>
+        <div id="last3fNums" class="small-nums"><span>---</span><span>---</span></div>
+      </div>
+      <div class="small-box">
+        <div class="prize-label">เลขท้าย 3 ตัว</div>
+        <div class="prize-sub">รางวัลละ 4,000 บาท</div>
+        <div id="last3bNums" class="small-nums"><span>---</span><span>---</span></div>
+      </div>
+      <div class="small-box last2">
+        <div class="prize-label">เลขท้าย 2 ตัว</div>
+        <div class="prize-sub">รางวัลละ 2,000 บาท</div>
+        <div id="last2Num" class="small-nums"><span>--</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>รางวัลที่ 2</h2>
+        <span>5 รางวัล • รางวัลละ 200,000 บาท</span>
+      </div>
+      <div id="secondGrid" class="num-grid cols-5"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>รางวัลที่ 3</h2>
+        <span>10 รางวัล • รางวัลละ 80,000 บาท</span>
+      </div>
+      <div id="thirdGrid" class="num-grid cols-5"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>รางวัลที่ 4</h2>
+        <span>50 รางวัล • รางวัลละ 40,000 บาท</span>
+      </div>
+      <div id="fourthGrid" class="num-grid cols-5"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>รางวัลที่ 5</h2>
+        <span>100 รางวัล • รางวัลละ 20,000 บาท</span>
+      </div>
+      <div id="fifthGrid" class="num-grid cols-5"></div>
+    </section>
+
+    <footer class="sheet-footer">
+      <span id="sourceLabel">แหล่งข้อมูล: สำนักงานสลากกินแบ่งรัฐบาล (glo.or.th)</span>
+      <span id="updatedLabel">โปรดตรวจซ้ำกับสำนักงานสลากฯ เพื่อความแน่นอน</span>
+    </footer>
+  </main>
+
+  <script>
+    const THAI_MONTHS = [
+      '', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    let currentData = null;
+
+    function formatThaiDate(iso) {
+      if (!iso) return 'งวดล่าสุด';
+      const [y, m, d] = iso.split('-').map(Number);
+      if (!y || !m || !d) return iso;
+      return `งวดวันที่ ${d} ${THAI_MONTHS[m]} ${y + 543}`;
+    }
+
+    function formatUpdatedAt(iso) {
+      if (!iso) return '';
+      try {
+        const dt = new Date(iso);
+        return 'อัปเดตล่าสุด: ' + dt.toLocaleString('th-TH', {
+          day: 'numeric', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }) + ' น.';
+      } catch {
+        return '';
+      }
+    }
+
+    function fillGrid(elId, list) {
+      const el = document.getElementById(elId);
+      el.innerHTML = '';
+      list.forEach((num, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'num-cell' + (Math.floor(idx / 5) % 2 === 1 ? ' alt' : '');
+        cell.textContent = num;
+        el.appendChild(cell);
+      });
+    }
+
+    function fillSpans(elId, list) {
+      const el = document.getElementById(elId);
+      el.innerHTML = list.map((n) => `<span>${n}</span>`).join('');
+    }
+
+    function renderSheet(data) {
+      currentData = data;
+      const p = data.prizes;
+      document.getElementById('drawDate').textContent = formatThaiDate(data.date);
+      document.getElementById('firstNum').textContent = (p.first && p.first[0]) || '------';
+      fillSpans('nearNums', p.near1 || []);
+      fillSpans('last3fNums', p.last3f || []);
+      fillSpans('last3bNums', p.last3b || []);
+      fillSpans('last2Num', p.last2 || []);
+      fillGrid('secondGrid', p.second || []);
+      fillGrid('thirdGrid', p.third || []);
+      fillGrid('fourthGrid', p.fourth || []);
+      fillGrid('fifthGrid', p.fifth || []);
+      document.getElementById('updatedLabel').textContent = formatUpdatedAt(data.updatedAt);
+    }
+
+    function setStatus(text, kind = '') {
+      const s = document.getElementById('status');
+      s.textContent = text;
+      s.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    async function loadLatest(isManual = false) {
+      const btn = document.getElementById('btnRefresh');
+      btn.disabled = true;
+      setStatus(isManual ? 'กำลังดึงผลล่าสุด...' : 'กำลังโหลดผลสลากงวดล่าสุด...');
+      try {
+        const res = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderSheet(data);
+        localStorage.setItem('lotto_sheet_latest', JSON.stringify(data));
+        setStatus(`แสดงผล ${formatThaiDate(data.date)} (งวดล่าสุดเท่านั้น)`, 'ok');
+      } catch (err) {
+        const cached = localStorage.getItem('lotto_sheet_latest');
+        if (cached) {
+          renderSheet(JSON.parse(cached));
+          setStatus('ออฟไลน์: แสดงผลงวดล่าสุดที่บันทึกไว้ในเครื่อง', 'err');
+        } else {
+          setStatus('โหลดข้อมูลไม่สำเร็จ กรุณาลองกดรีเฟรชอีกครั้ง', 'err');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* Crisp offline high-res PNG generator (no external libraries!) */
+    function saveSheetAsPng() {
+      if (!currentData) return;
+      const p = currentData.prizes;
+      const W = 1240;
+      const pad = 42;
+      const innerW = W - pad * 2;
+      const rowH = 50;
+      const secRows = (count) => Math.ceil(count / 5);
+
+      const totalH =
+        215 + // header
+        235 + // first + near
+        170 + // 3f / 3b / 2
+        (56 + secRows((p.second || []).length) * rowH + 22) +
+        (56 + secRows((p.third || []).length) * rowH + 22) +
+        (56 + secRows((p.fourth || []).length) * rowH + 22) +
+        (56 + secRows((p.fifth || []).length) * rowH + 22) +
+        95; // footer
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+
+      const font = (size, weight = 700) =>
+        `${weight} ${size}px "Noto Sans Thai", "Tahoma", sans-serif`;
+
+      // Paper background
+      ctx.fillStyle = '#fffdf8';
+      ctx.fillRect(0, 0, W, totalH);
+      ctx.strokeStyle = '#9b1c1c';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(18, 18, W - 36, totalH - 36);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 28, W - 56, totalH - 56);
+
+      let y = 78;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Header
+      ctx.fillStyle = '#b78a28';
+      ctx.font = font(24, 700);
+      ctx.fillText('สำนักงานสลากกินแบ่งรัฐบาล • ตรวจง่าย ไม่มีโฆษณา', W / 2, y);
+      y += 52;
+
+      ctx.fillStyle = '#9b1c1c';
+      ctx.font = font(50, 800);
+      ctx.fillText('ใบเรียงเบอร์สลากกินแบ่งรัฐบาล', W / 2, y);
+      y += 58;
+
+      const dateText = formatThaiDate(currentData.date);
+      ctx.font = font(30, 700);
+      const pillW = Math.max(360, ctx.measureText(dateText).width + 64);
+      ctx.fillStyle = '#9b1c1c';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - pillW / 2, y - 24, pillW, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(dateText, W / 2, y + 1);
+      y += 44;
+
+      // Prize 1 + Near
+      const heroH = 210;
+      ctx.fillStyle = '#fdf2f2';
+      ctx.strokeStyle = '#9b1c1c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(pad, y, innerW, heroH, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#7a1414';
+      ctx.font = font(26, 800);
+      ctx.fillText('รางวัลที่ 1  (รางวัลละ 6,000,000 บาท)', W / 2, y + 34);
+
+      ctx.fillStyle = '#9b1c1c';
+      ctx.font = font(84, 800);
+      ctx.fillText((p.first && p.first[0]) || '------', W / 2, y + 98);
+
+      ctx.strokeStyle = '#e2b4b4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad + 60, y + 140);
+      ctx.lineTo(W - pad - 60, y + 140);
+      ctx.stroke();
+
+      ctx.fillStyle = '#5c5349';
+      ctx.font = font(20, 600);
+      ctx.fillText('รางวัลข้างเคียงรางวัลที่ 1  (รางวัลละ 100,000 บาท)', W / 2, y + 160);
+
+      ctx.fillStyle = '#1f1b18';
+      ctx.font = font(34, 800);
+      ctx.fillText((p.near1 || []).join('      '), W / 2, y + 190);
+      y += heroH + 22;
+
+      // 3-box row: 3f, 3b, last2
+      const boxGap = 18;
+      const boxW = (innerW - boxGap * 2) / 3;
+      const boxH = 140;
+      const boxes = [
+        { title: 'เลขหน้า 3 ตัว', sub: 'รางวัลละ 4,000 บาท', nums: (p.last3f || []).join('   '), bg: '#fbf5e6', bd: '#b78a28', fg: '#1f1b18', size: 44 },
+        { title: 'เลขท้าย 3 ตัว', sub: 'รางวัลละ 4,000 บาท', nums: (p.last3b || []).join('   '), bg: '#fbf5e6', bd: '#b78a28', fg: '#1f1b18', size: 44 },
+        { title: 'เลขท้าย 2 ตัว', sub: 'รางวัลละ 2,000 บาท', nums: (p.last2 || []).join(' '), bg: '#fdf2f2', bd: '#9b1c1c', fg: '#9b1c1c', size: 58 }
+      ];
+      boxes.forEach((b, i) => {
+        const bx = pad + i * (boxW + boxGap);
+        ctx.fillStyle = b.bg;
+        ctx.strokeStyle = b.bd;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(bx, y, boxW, boxH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = i === 2 ? '#7a1414' : '#6b4e0b';
+        ctx.font = font(24, 800);
+        ctx.fillText(b.title, bx + boxW / 2, y + 32);
+
+        ctx.fillStyle = '#5c5349';
+        ctx.font = font(18, 600);
+        ctx.fillText(b.sub, bx + boxW / 2, y + 60);
+
+        ctx.fillStyle = b.fg;
+        ctx.font = font(b.size, 800);
+        ctx.fillText(b.nums, bx + boxW / 2, y + 106);
+      });
+      y += boxH + 26;
+
+      // Multi-column sections
+      const drawSection = (title, sub, list) => {
+        const rows = Math.max(1, secRows(list.length));
+        const headH = 50;
+        const gridH = rows * rowH;
+
+        ctx.fillStyle = '#9b1c1c';
+        ctx.fillRect(pad, y, innerW, headH);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.font = font(26, 800);
+        ctx.fillText(title, pad + 20, y + headH / 2 + 1);
+        ctx.textAlign = 'right';
+        ctx.font = font(20, 600);
+        ctx.fillText(sub, W - pad - 20, y + headH / 2 + 1);
+
+        const colW = innerW / 5;
+        ctx.textAlign = 'center';
+        ctx.font = font(29, 700);
+        for (let r = 0; r < rows; r++) {
+          const ry = y + headH + r * rowH;
+          if (r % 2 === 1) {
+            ctx.fillStyle = '#f8f3e9';
+            ctx.fillRect(pad, ry, innerW, rowH);
+          }
+          for (let c = 0; c < 5; c++) {
+            const val = list[r * 5 + c];
+            if (val) {
+              ctx.fillStyle = '#1f1b18';
+              ctx.fillText(val, pad + c * colW + colW / 2, ry + rowH / 2 + 1);
+            }
+            if (c < 4) {
+              ctx.strokeStyle = '#d6cbb8';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(pad + (c + 1) * colW, ry);
+              ctx.lineTo(pad + (c + 1) * colW, ry + rowH);
+              ctx.stroke();
+            }
+          }
+          ctx.strokeStyle = '#d6cbb8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pad, ry + rowH);
+          ctx.lineTo(pad + innerW, ry + rowH);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#9b1c1c';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(pad, y, innerW, headH + gridH);
+
+        y += headH + gridH + 22;
+      };
+
+      drawSection('รางวัลที่ 2', '5 รางวัล • รางวัลละ 200,000 บาท', p.second || []);
+      drawSection('รางวัลที่ 3', '10 รางวัล • รางวัลละ 80,000 บาท', p.third || []);
+      drawSection('รางวัลที่ 4', '50 รางวัล • รางวัลละ 40,000 บาท', p.fourth || []);
+      drawSection('รางวัลที่ 5', '100 รางวัล • รางวัลละ 20,000 บาท', p.fifth || []);
+
+      // Footer
+      ctx.fillStyle = '#5c5349';
+      ctx.textAlign = 'center';
+      ctx.font = font(20, 600);
+      ctx.fillText(
+        `แหล่งข้อมูล: สำนักงานสลากกินแบ่งรัฐบาล (glo.or.th)  •  ${formatUpdatedAt(currentData.updatedAt)}`,
+        W / 2,
+        y + 18
+      );
+
+      const link = document.createElement('a');
+      link.download = `เรียงเบอร์-${currentData.date}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      setStatus(`บันทึกรูป “เรียงเบอร์-${currentData.date}.png” ลงเครื่องแล้ว!`, 'ok');
+    }
+
+    document.getElementById('btnSave').addEventListener('click', saveSheetAsPng);
+    document.getElementById('btnRefresh').addEventListener('click', () => loadLatest(true));
+    loadLatest(false);
+  </script>
+</body>
+</html>
